@@ -1,0 +1,38 @@
+# R session/workspace files
+.Rhistory
+.RData
+.Ruserdata
+
+# RStudio project files
+.Rproj.user/
+
+# R package / project metadata
+renv/library/
+renv/staging/
+packrat/lib*/
+packrat/src/
+
+# Knitr / RMarkdown intermediate files
+*.knit.md
+*.utf8.md
+*_cache/
+*_files/
+
+# LaTeX / PDF build files
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Optional: ignore generated outputs if you only want source files tracked
+# *.pdf
+# *.html

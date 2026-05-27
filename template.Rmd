@@ -1,0 +1,117 @@
+---
+title: "PJ01"
+author: "Clinton Baker"
+date: "2026-05-23"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+library(tidyverse)
+library(knitr)
+
+claims <- read_csv("homeowners_claims_5000_simdata.csv")
+
+claims <- claims %>%
+  rename(claim_amount = `claim_amount ($)`)
+```
+
+## Overview
+This report summarizes simulated homeowner insurance claims in Arizona and California. The analysis compares claim patterns by state and peril type, identifies unusual claims, and uses summary statistics to evaluate portfolio risk.
+
+```{r summary-table, echo=FALSE}
+head(claims)
+
+state_summary <- claims %>%
+  group_by(state) %>%
+  summarize(
+    claims = n(),
+    mean = round(mean(claim_amount), 2),
+    median = round(median(claim_amount), 2),
+    variance = round(var(claim_amount), 2),
+    max = round(max(claim_amount), 2)
+  )
+kable(state_summary, caption = "Summary Statistics by State")
+```
+## State and Peril Comparison
+```{r state-peril-summary, echo=FALSE}
+peril_summary <- claims %>%
+  group_by(state, peril) %>%
+  summarize(
+    claims = n(),
+    mean = round(mean(claim_amount), 2),
+    median = round(median(claim_amount), 2),
+    max = round(max(claim_amount), 2),
+    .groups = "drop"
+  )
+
+peril_summary
+
+kable(peril_summary, caption = "Claim Summary by State and Peril")
+
+```
+
+
+```{r boxplot-state, echo=FALSE, fig.height=3, fig.width=5}
+ggplot(claims, aes(x = state, y = claim_amount)) +
+  geom_boxplot() +
+  labs(
+    title = "Claim Amounts by State",
+    x = "State",
+    y = "Claim Amount ($)"
+  ) +
+  theme_minimal()
+```
+
+
+
+## Outliers and Risk Concentration
+
+```{r outliers, echo=FALSE}
+Q1 <- quantile(claims$claim_amount, 0.25)
+Q3 <- quantile(claims$claim_amount, 0.75)
+IQR_value <- IQR(claims$claim_amount)
+
+upper_bound <- Q3 + 1.5 * IQR_value
+
+outliers <- claims %>%
+  filter(claim_amount > upper_bound) %>%
+  arrange(desc(claim_amount))
+
+outlier_summary <- outliers %>%
+  group_by(state, peril) %>%
+  summarize(
+    outlier_count = n(),
+    largest_claim = round(max(claim_amount), 2),
+    .groups = "drop"
+  )
+
+kable(outlier_summary, caption = "Outlier Claims by State and Peril")
+```
+
+## Management Summary
+
+California and Arizona show different homeowner claim risk profiles. Overall claim severity should be evaluated using both mean and median loss amounts because large claims can pull the average upward. A large gap between the mean and median suggests that the portfolio is affected by extreme losses rather than only typical claims.
+
+Peril type is a major driver of risk. Fire and earthquake claims are especially important because they can create large losses, even if they do not occur as frequently as smaller claims. Water and wind claims may represent more routine homeowner losses, but their total impact depends on frequency and consistency across states.
+
+Outliers matter because unusually large claims can distort averages, increase required reserves, and affect pricing decisions. For insurers, these extreme claims are important because they represent tail risk: losses that are rare but financially significant. The insurer should pay close attention to peril concentrations by state, especially if one state shows greater exposure to high-severity events.
+
+## References
+
+Add outside sources here.
+- Source 1
+- Source 2
+
+
+
+
+
+
+
+
+
+
+
+
